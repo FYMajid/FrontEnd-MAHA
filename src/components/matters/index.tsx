@@ -275,7 +275,7 @@ export default function ResponsiveMattersManager() {
                         <td className="px-6 py-4 text-sm text-[#2B2A2A]/60 dark:text-[#F5F2F2]/60">
                           {formatDate(matter.startDate)}
                         </td>
-                        <td className=" py-4 text-center">
+                        <td className="py-4 text-center">
                           <span
                             className={`inline-block px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider border ${
                               matter.status === "DONE"

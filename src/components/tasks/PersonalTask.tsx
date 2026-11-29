@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { Plus, Search, Clock, Calendar, ChevronDown, ArrowUpDown } from 'lucide-react';
-import TaskModal from '@/components/tasks/TaskModal';
+import PersonalTaskModal from '@/components/tasks/PersonalTaskModal';
 
 interface Task {
   id: number;
@@ -195,7 +195,7 @@ export default function PersonalTaskPage() {
         </div>
       </div>
 
-      <TaskModal isOpen={open} onClose={() => setOpen(false)} title="Tambah Tugas" isMatterPage={false} />
+      <PersonalTaskModal isOpen={open} onClose={() => setOpen(false)} title="Tambah Tugas" />
     </div>
   );
 }
