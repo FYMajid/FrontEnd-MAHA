@@ -382,9 +382,9 @@ export default function DocumentsPage() {
         <div className="bg-white dark:bg-[#333232] p-4 rounded-[2rem] border border-[#2B2A2A]/5 dark:border-[#F5F2F2]/10 flex flex-wrap items-center gap-3 mb-8 shadow-sm">
           <button
             onClick={() => setCurrentFolderId(null)}
-            className="px-3 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest bg-[#F5F2F2] dark:bg-[#2B2A2A] hover:bg-[#5A7ACD] hover:text-white transition-colors flex items-center gap-2"
+            className="px-3 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest hover:text-gray-400 dark:hover:text-gray-400 transition-colors flex items-center gap-2"
           >
-            <Home size={14} /> Root
+            <Home size={14} /> Beranda
           </button>
 
           {breadcrumb.map((item, index) => {
