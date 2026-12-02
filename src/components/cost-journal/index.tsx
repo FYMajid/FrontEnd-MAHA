@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
+  Activity,
   Calendar,
   ChevronDown,
   Clock,
@@ -315,6 +316,21 @@ export default function CostJournalPage() {
     );
   }, [timesheetRows]);
 
+  const journalSummary = useMemo(() => {
+    return entriesForList.reduce(
+      (summary, item) => {
+        summary.totalCost += item.totalCost;
+        summary.entryCount += 1;
+        if (item.billingType === "BILLABLE") summary.billableCost += item.totalCost;
+        else summary.nonBillableCost += item.totalCost;
+        if (item.entryType === "EXPENSE") summary.expenseCount += 1;
+        else summary.timeCount += 1;
+        return summary;
+      },
+      { totalCost: 0, billableCost: 0, nonBillableCost: 0, expenseCount: 0, timeCount: 0, entryCount: 0 },
+    );
+  }, [entriesForList]);
+
   const hasVisibleData = activeTab === "TIMESHEET" ? timesheetRows.length > 0 : entriesForList.length > 0;
 
   const openCreateModal = (type: "Expense" | "Time") => {
@@ -532,286 +548,469 @@ export default function CostJournalPage() {
   }, [activeTab, entriesForList, periodEnd, periodStart, timesheetRows]);
 
   return (
-    <div className="min-h-screen bg-[#F5F2F2] dark:bg-[#2B2A2A] text-[#2B2A2A] dark:text-[#F5F2F2] p-4 md:p-10 transition-colors duration-500 font-sans">
-      <div className="max-w-7xl mx-auto">
-        <div className="flex justify-between items-center mb-10">
+    <div className="min-h-screen bg-[#F5F2F2] px-4 py-6 font-sans text-[#2B2A2A] dark:bg-[#2B2A2A] dark:text-[#F5F2F2] md:px-10 md:py-10">
+      <div className="mx-auto max-w-7xl space-y-6">
+        <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-4">
-            <div className="p-3 bg-[#5A7ACD] rounded-2xl text-[#F5F2F2] shadow-lg shadow-[#5A7ACD]/20">
-              <DollarSign size={28} />
+            <div className="rounded-xl bg-[#5A7ACD] p-3 text-white">
+              <DollarSign size={24} aria-hidden="true" />
             </div>
             <div>
-              <h1 className="text-3xl font-black uppercase tracking-tighter leading-none">Cost Journal</h1>
-              <p className="text-[10px] font-bold opacity-40 uppercase tracking-[0.2em] mt-1">Pencatatan Biaya & Waktu Perkara</p>
+              <h1 className="text-2xl font-black tracking-tight sm:text-3xl">Cost Journal</h1>
+              <p className="text-xs font-semibold text-[#2B2A2A]/70 dark:text-[#F5F2F2]/70">
+                Pencatatan Biaya &amp; Waktu Perkara
+              </p>
             </div>
           </div>
 
-          <div className="relative">
+          <div className="relative self-start sm:self-auto">
             <button
+              type="button"
+              aria-expanded={isDropdownOpen}
+              aria-haspopup="menu"
               onClick={() => setIsDropdownOpen((prev) => !prev)}
-              className="bg-[#5A7ACD] hover:bg-[#FEB05D] text-[#F5F2F2] hover:text-[#2B2A2A] px-6 py-3.5 rounded-2xl flex items-center gap-3 text-xs font-black uppercase tracking-widest transition-all shadow-xl shadow-[#5A7ACD]/20 active:scale-95"
+              className="flex min-h-11 items-center gap-2.5 rounded-xl bg-[#5A7ACD] px-5 py-2.5 text-xs font-bold text-white transition-colors hover:bg-[#4968B8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5A7ACD]"
             >
-              <Plus size={18} /> Add Entry <ChevronDown size={14} className={`transition-transform duration-300 ${isDropdownOpen ? "rotate-180" : ""}`} />
+              <Plus size={16} aria-hidden="true" />
+              <span>Tambah Entri</span>
+              <ChevronDown
+                size={14}
+                aria-hidden="true"
+                className={`transition-transform duration-200 ${isDropdownOpen ? "rotate-180" : ""}`}
+              />
             </button>
             {isDropdownOpen && (
-              <div className="absolute right-0 mt-3 w-48 bg-white dark:bg-[#333232] border border-[#2B2A2A]/5 dark:border-[#F5F2F2]/10 rounded-2xl shadow-2xl z-50 overflow-hidden animate-in fade-in zoom-in duration-200">
+              <div
+                role="menu"
+                className="absolute right-0 z-40 mt-2 w-48 overflow-hidden rounded-xl border border-[#2B2A2A]/15 bg-white shadow-lg dark:border-[#F5F2F2]/15 dark:bg-[#333232]"
+              >
                 <button
+                  type="button"
+                  role="menuitem"
                   onClick={() => openCreateModal("Expense")}
-                  className="w-full px-5 py-4 text-left text-[10px] font-black uppercase tracking-widest hover:bg-[#5A7ACD] hover:text-white transition-colors border-b border-[#2B2A2A]/5"
+                  className="min-h-11 w-full border-b border-[#2B2A2A]/10 px-4 py-3 text-left text-xs font-bold hover:bg-[#5A7ACD] hover:text-white focus-visible:bg-[#5A7ACD] focus-visible:text-white focus-visible:outline-none dark:border-[#F5F2F2]/10"
                 >
-                  Add Expense
+                  Tambah Pengeluaran
                 </button>
                 <button
+                  type="button"
+                  role="menuitem"
                   onClick={() => openCreateModal("Time")}
-                  className="w-full px-5 py-4 text-left text-[10px] font-black uppercase tracking-widest hover:bg-[#5A7ACD] hover:text-white transition-colors"
+                  className="min-h-11 w-full px-4 py-3 text-left text-xs font-bold hover:bg-[#5A7ACD] hover:text-white focus-visible:bg-[#5A7ACD] focus-visible:text-white focus-visible:outline-none"
                 >
-                  Add Time
+                  Tambah Aktivitas Waktu
                 </button>
               </div>
             )}
           </div>
-        </div>
+        </header>
 
-        <div className="bg-white dark:bg-[#333232] p-4 rounded-[2rem] border border-[#2B2A2A]/5 dark:border-[#F5F2F2]/10 mb-8 shadow-sm">
-          <div className="flex flex-wrap items-center gap-6">
-            <div className="flex bg-[#F5F2F2] dark:bg-[#2B2A2A] p-1.5 rounded-2xl border border-[#2B2A2A]/5 gap-1">
+        <section
+          aria-label="Filter dan kontrol tampilan"
+          className="rounded-2xl border border-[#2B2A2A]/10 bg-white p-4 dark:border-[#F5F2F2]/10 dark:bg-[#333232]"
+        >
+          <div className="flex flex-wrap items-center gap-4">
+            <div
+              role="tablist"
+              aria-label="Tampilan data jurnal"
+              className="flex gap-1 rounded-xl border border-[#2B2A2A]/10 bg-[#F5F2F2] p-1 dark:border-[#F5F2F2]/10 dark:bg-[#2B2A2A]"
+            >
               <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === "ENTRIES"}
                 onClick={() => setActiveTab("ENTRIES")}
-                className={`${activeTab === "ENTRIES" ? "bg-[#5A7ACD] text-white shadow-lg shadow-[#5A7ACD]/10" : "opacity-40 hover:opacity-100"} px-5 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest flex items-center gap-2 transition-all`}
+                className={`flex min-h-11 items-center gap-2 rounded-lg px-4 text-xs font-bold transition-colors focus-visible:outline-2 focus-visible:outline-[#5A7ACD] ${
+                  activeTab === "ENTRIES"
+                    ? "bg-[#5A7ACD] text-white"
+                    : "text-[#2B2A2A]/70 hover:text-[#2B2A2A] dark:text-[#F5F2F2]/70 dark:hover:text-[#F5F2F2]"
+                }`}
               >
-                <Clock size={14} /> Time Entries
+                <Clock size={14} aria-hidden="true" /> Entri Jurnal
               </button>
               <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === "TIMESHEET"}
                 onClick={() => setActiveTab("TIMESHEET")}
-                className={`${activeTab === "TIMESHEET" ? "bg-[#5A7ACD] text-white shadow-lg shadow-[#5A7ACD]/10" : "opacity-40 hover:opacity-100"} px-5 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest flex items-center gap-2 transition-all`}
+                className={`flex min-h-11 items-center gap-2 rounded-lg px-4 text-xs font-bold transition-colors focus-visible:outline-2 focus-visible:outline-[#5A7ACD] ${
+                  activeTab === "TIMESHEET"
+                    ? "bg-[#5A7ACD] text-white"
+                    : "text-[#2B2A2A]/70 hover:text-[#2B2A2A] dark:text-[#F5F2F2]/70 dark:hover:text-[#F5F2F2]"
+                }`}
               >
-                <Calendar size={14} /> Timesheet
+                <Calendar size={14} aria-hidden="true" /> Timesheet
               </button>
             </div>
 
-            <div className="relative flex-grow max-w-md group">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 opacity-30 group-focus-within:text-[#5A7ACD] transition-colors" size={18} />
+            <div className="relative min-w-[220px] flex-1">
+              <label htmlFor="cost-journal-search" className="sr-only">
+                Cari entri jurnal atau perkara
+              </label>
+              <Search
+                aria-hidden="true"
+                className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#2B2A2A]/50 dark:text-[#F5F2F2]/50"
+                size={16}
+              />
               <input
+                id="cost-journal-search"
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder={activeTab === "TIMESHEET" ? "Cari timesheet..." : "Cari entri biaya..."}
-                className="bg-[#F5F2F2] dark:bg-[#2B2A2A] border border-transparent rounded-2xl w-full pl-12 pr-4 py-3.5 text-sm font-bold outline-none focus:ring-4 focus:ring-[#5A7ACD]/10 transition-all"
+                placeholder={activeTab === "TIMESHEET" ? "Cari timesheet atau perkara…" : "Cari deskripsi, kategori, perkara…"}
+                className="min-h-11 w-full rounded-xl border border-[#2B2A2A]/10 bg-[#F5F2F2] py-2.5 pl-10 pr-4 text-sm font-medium outline-none focus-visible:border-[#5A7ACD] focus-visible:ring-2 focus-visible:ring-[#5A7ACD]/30 dark:border-[#F5F2F2]/15 dark:bg-[#2B2A2A]"
               />
             </div>
 
-            <div className="flex items-center gap-6 ml-auto text-[10px] font-black uppercase tracking-widest opacity-40">
+            <div className="flex flex-wrap items-center gap-2">
               <button
+                type="button"
                 onClick={handleExport}
-                className="flex items-center gap-2 hover:opacity-100 hover:text-[#5A7ACD] transition-all disabled:opacity-20 disabled:cursor-not-allowed"
                 disabled={!hasVisibleData}
+                className="flex min-h-11 items-center gap-2 rounded-xl border border-[#2B2A2A]/15 px-4 text-xs font-bold hover:border-[#5A7ACD] hover:text-[#5A7ACD] focus-visible:outline-2 focus-visible:outline-[#5A7ACD] disabled:cursor-not-allowed disabled:opacity-40 dark:border-[#F5F2F2]/20"
               >
-                <Download size={16} /> Export
+                <Download size={15} aria-hidden="true" /> Export CSV
               </button>
               <button
+                type="button"
+                aria-expanded={isPeriodOpen}
                 onClick={() => setIsPeriodOpen((prev) => !prev)}
-                className={`${isPeriodOpen ? "opacity-100 text-[#5A7ACD]" : ""} flex items-center gap-2 hover:opacity-100 hover:text-[#5A7ACD] transition-all`}
+                className={`flex min-h-11 items-center gap-2 rounded-xl border px-4 text-xs font-bold focus-visible:outline-2 focus-visible:outline-[#5A7ACD] ${
+                  isPeriodOpen
+                    ? "border-[#5A7ACD] bg-[#5A7ACD]/10 text-[#5A7ACD]"
+                    : "border-[#2B2A2A]/15 hover:border-[#5A7ACD] hover:text-[#5A7ACD] dark:border-[#F5F2F2]/20"
+                }`}
               >
-                <Calendar size={16} /> Period
+                <Calendar size={15} aria-hidden="true" /> Periode
               </button>
             </div>
           </div>
 
-          <div className="mt-4 flex flex-wrap items-center gap-3 text-[10px] font-black uppercase tracking-widest opacity-50">
-            <span>Tab: {activeTab === "TIMESHEET" ? "Timesheet" : "Time Entries"}</span>
+          <div className="mt-3 flex flex-wrap items-center gap-4 text-xs font-medium text-[#2B2A2A]/70 dark:text-[#F5F2F2]/70">
+            <span>Tampilan: {activeTab === "TIMESHEET" ? "Ringkasan Timesheet" : "Daftar Entri"}</span>
             <span>
-              Period: {periodStart || "-"} - {periodEnd || "-"}
+              Periode: {periodStart ? formatDate(periodStart) : "Semua"} s/d {periodEnd ? formatDate(periodEnd) : "Sekarang"}
             </span>
           </div>
 
           {isPeriodOpen && (
-            <div className="mt-4 rounded-2xl border border-[#2B2A2A]/10 dark:border-[#F5F2F2]/10 bg-[#F5F2F2] dark:bg-[#2B2A2A] p-4">
-              <div className="grid grid-cols-1 md:grid-cols-[1fr_1fr_auto] gap-3 items-end">
-                <div className="space-y-1">
-                  <label className="text-[10px] font-black uppercase tracking-widest opacity-40">Start</label>
+            <div className="mt-4 rounded-xl border border-[#2B2A2A]/10 bg-[#F5F2F2] p-4 dark:border-[#F5F2F2]/10 dark:bg-[#2B2A2A]">
+              <div className="grid grid-cols-1 items-end gap-3 md:grid-cols-[1fr_1fr_auto]">
+                <div className="grid gap-1.5">
+                  <label htmlFor="period-start" className="text-xs font-bold text-[#2B2A2A]/70 dark:text-[#F5F2F2]/70">
+                    Tanggal Mulai
+                  </label>
                   <input
+                    id="period-start"
                     type="date"
                     value={periodStart}
                     onChange={(e) => setPeriodStart(e.target.value)}
-                    className="w-full bg-white dark:bg-[#333232] border border-[#2B2A2A]/10 dark:border-[#F5F2F2]/10 rounded-xl px-4 py-2.5 text-sm font-bold outline-none focus:border-[#5A7ACD]"
+                    className="min-h-11 w-full rounded-xl border border-[#2B2A2A]/15 bg-white px-3 py-2 text-sm font-semibold outline-none focus-visible:border-[#5A7ACD] dark:border-[#F5F2F2]/15 dark:bg-[#333232]"
                   />
                 </div>
-                <div className="space-y-1">
-                  <label className="text-[10px] font-black uppercase tracking-widest opacity-40">End</label>
+                <div className="grid gap-1.5">
+                  <label htmlFor="period-end" className="text-xs font-bold text-[#2B2A2A]/70 dark:text-[#F5F2F2]/70">
+                    Tanggal Akhir
+                  </label>
                   <input
+                    id="period-end"
                     type="date"
                     value={periodEnd}
                     onChange={(e) => setPeriodEnd(e.target.value)}
-                    className="w-full bg-white dark:bg-[#333232] border border-[#2B2A2A]/10 dark:border-[#F5F2F2]/10 rounded-xl px-4 py-2.5 text-sm font-bold outline-none focus:border-[#5A7ACD]"
+                    className="min-h-11 w-full rounded-xl border border-[#2B2A2A]/15 bg-white px-3 py-2 text-sm font-semibold outline-none focus-visible:border-[#5A7ACD] dark:border-[#F5F2F2]/15 dark:bg-[#333232]"
                   />
                 </div>
                 <button
+                  type="button"
                   onClick={handlePeriodReset}
-                  className="h-11 px-5 rounded-xl border border-[#2B2A2A]/10 dark:border-[#F5F2F2]/10 text-[10px] font-black uppercase tracking-widest hover:border-[#5A7ACD] hover:text-[#5A7ACD] transition-all"
+                  className="min-h-11 rounded-xl border border-[#2B2A2A]/15 px-5 text-xs font-bold hover:border-[#5A7ACD] hover:text-[#5A7ACD] focus-visible:outline-2 focus-visible:outline-[#5A7ACD] dark:border-[#F5F2F2]/20"
                 >
                   Reset
                 </button>
               </div>
               {hasInvalidPeriod && (
-                <p className="mt-3 text-[11px] font-bold text-red-500">
-                  Tanggal period tidak valid. Start date harus lebih kecil atau sama dengan end date.
+                <p role="alert" className="mt-3 text-xs font-bold text-red-600 dark:text-red-400">
+                  Tanggal periode tidak valid. Tanggal mulai harus lebih kecil atau sama dengan tanggal akhir.
                 </p>
               )}
             </div>
           )}
-        </div>
 
-        {error && (
-          <div className="mb-6 text-sm rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-red-600 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300">
+          {error && (
+          <div
+            role="alert"
+            className="rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300"
+          >
             {error}
           </div>
         )}
 
         {isLoading ? (
-          <div className="bg-white dark:bg-[#333232] border border-[#2B2A2A]/5 dark:border-[#F5F2F2]/10 rounded-[3rem] p-24 text-center min-h-[300px] flex items-center justify-center">
-            <p className="text-sm font-bold opacity-50 uppercase tracking-widest">Loading...</p>
+          <div
+            aria-live="polite"
+            className="flex min-h-[260px] flex-col items-center justify-center gap-2 rounded-2xl border border-[#2B2A2A]/10 bg-white p-10 text-center dark:border-[#F5F2F2]/10 dark:bg-[#333232]"
+          >
+            <p className="text-sm font-bold">Memuat catatan biaya dan waktu perkara…</p>
+            <p className="text-xs text-[#2B2A2A]/70 dark:text-[#F5F2F2]/70">Mohon tunggu sebentar.</p>
           </div>
         ) : !hasVisibleData ? (
-          <div className="bg-white dark:bg-[#333232] border border-[#2B2A2A]/5 dark:border-[#F5F2F2]/10 rounded-[3rem] p-24 text-center flex flex-col items-center justify-center min-h-[450px] shadow-xl shadow-[#2B2A2A]/5 dark:shadow-none">
-            <div className="flex flex-col gap-3 mb-8 opacity-20">
-              <div className="flex gap-3 items-center"><div className="w-12 h-6 bg-[#FEB05D] rounded-lg" /><div className="w-32 h-3 bg-[#2B2A2A] dark:bg-[#F5F2F2] rounded-full" /></div>
-              <div className="flex gap-3 items-center"><div className="w-12 h-6 bg-[#5A7ACD] rounded-lg" /><div className="w-48 h-3 bg-[#2B2A2A] dark:bg-[#F5F2F2] rounded-full" /></div>
-              <div className="flex gap-3 items-center"><div className="w-12 h-6 bg-[#5A7ACD] rounded-lg" /><div className="w-24 h-3 bg-[#2B2A2A] dark:bg-[#F5F2F2] rounded-full" /></div>
-            </div>
-            <h3 className="text-2xl font-black uppercase tracking-tighter mb-2">
-              {activeTab === "TIMESHEET" ? "No timesheet found" : "No cost journal found"}
-            </h3>
-            <p className="text-xs font-bold opacity-40 uppercase tracking-widest mb-8 italic">
+          <div className="flex min-h-[320px] flex-col items-center justify-center rounded-2xl border border-[#2B2A2A]/10 bg-white p-10 text-center dark:border-[#F5F2F2]/10 dark:bg-[#333232]">
+            <h2 className="text-lg font-black">
+              {activeTab === "TIMESHEET" ? "Belum ada data timesheet" : "Belum ada catatan biaya perkara"}
+            </h2>
+            <p className="mt-2 max-w-md text-sm text-[#2B2A2A]/70 dark:text-[#F5F2F2]/70">
               {hasInvalidPeriod
-                ? "Perbaiki period filter agar data dapat ditampilkan."
+                ? "Sesuaikan rentang tanggal periode agar data dapat ditampilkan."
                 : activeTab === "TIMESHEET"
-                  ? "Belum ada data timesheet pada filter yang dipilih."
-                  : "Mulai catat pengeluaran atau waktu kerja perkara Anda di sini."}
+                  ? "Data timesheet muncul otomatis setelah Anda menambahkan entri waktu perkara."
+                  : "Catat pengeluaran atau aktivitas waktu perkara pertama Anda melalui tombol di bawah."}
             </p>
             {activeTab === "ENTRIES" && (
-              <div className="flex gap-6">
-                <button onClick={() => openCreateModal("Expense")} className="text-[#5A7ACD] font-black uppercase text-[10px] tracking-widest border-b-2 border-[#5A7ACD]/20 hover:border-[#5A7ACD] transition-all pb-1">+ Add Expense</button>
-                <button onClick={() => openCreateModal("Time")} className="text-[#5A7ACD] font-black uppercase text-[10px] tracking-widest border-b-2 border-[#5A7ACD]/20 hover:border-[#5A7ACD] transition-all pb-1">+ Add Time</button>
+              <div className="mt-6 flex flex-wrap justify-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => openCreateModal("Expense")}
+                  className="min-h-11 rounded-xl border border-[#2B2A2A]/15 px-4 text-xs font-bold hover:border-[#5A7ACD] hover:text-[#5A7ACD] focus-visible:outline-2 focus-visible:outline-[#5A7ACD] dark:border-[#F5F2F2]/20"
+                >
+                  + Tambah Pengeluaran
+                </button>
+                <button
+                  type="button"
+                  onClick={() => openCreateModal("Time")}
+                  className="min-h-11 rounded-xl bg-[#5A7ACD] px-4 text-xs font-bold text-white hover:bg-[#4968B8] focus-visible:outline-2 focus-visible:outline-[#5A7ACD]"
+                >
+                  + Tambah Aktivitas Waktu
+                </button>
               </div>
             )}
           </div>
         ) : (
-          <div className="bg-white dark:bg-[#333232] border border-[#2B2A2A]/5 dark:border-[#F5F2F2]/10 rounded-[3rem] p-6 md:p-8 shadow-xl shadow-[#2B2A2A]/5 dark:shadow-none">
+          <section
+            aria-label={activeTab === "TIMESHEET" ? "Tabel ringkasan timesheet" : "Tabel entri biaya perkara"}
+            className="rounded-2xl border border-[#2B2A2A]/10 bg-white p-4 dark:border-[#F5F2F2]/10 dark:bg-[#333232] md:p-6"
+          >
             {activeTab === "TIMESHEET" ? (
-              <>
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
-                  <div className="rounded-2xl border border-[#2B2A2A]/10 dark:border-[#F5F2F2]/10 bg-[#F5F2F2] dark:bg-[#2B2A2A] p-4">
-                    <p className="text-[10px] font-black uppercase tracking-widest opacity-40">Total Durasi</p>
-                    <p className="text-lg font-black mt-1">{formatDuration(timesheetTotals.totalMinutes)}</p>
+              <div className="space-y-5">
+                <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+                  <div className="rounded-xl border border-[#2B2A2A]/10 bg-[#F5F2F2] p-4 dark:border-[#F5F2F2]/10 dark:bg-[#2B2A2A]">
+                    <p className="text-xs font-bold text-[#2B2A2A]/70 dark:text-[#F5F2F2]/70">Total Durasi</p>
+                    <p className="mt-1 text-lg font-black">{formatDuration(timesheetTotals.totalMinutes)}</p>
                   </div>
-                  <div className="rounded-2xl border border-[#2B2A2A]/10 dark:border-[#F5F2F2]/10 bg-[#F5F2F2] dark:bg-[#2B2A2A] p-4">
-                    <p className="text-[10px] font-black uppercase tracking-widest opacity-40">Billable</p>
-                    <p className="text-lg font-black mt-1">{formatDuration(timesheetTotals.billableMinutes)}</p>
+                  <div className="rounded-xl border border-[#2B2A2A]/10 bg-[#F5F2F2] p-4 dark:border-[#F5F2F2]/10 dark:bg-[#2B2A2A]">
+                    <p className="text-xs font-bold text-[#2B2A2A]/70 dark:text-[#F5F2F2]/70">Durasi Billable</p>
+                    <p className="mt-1 text-lg font-black">{formatDuration(timesheetTotals.billableMinutes)}</p>
                   </div>
-                  <div className="rounded-2xl border border-[#2B2A2A]/10 dark:border-[#F5F2F2]/10 bg-[#F5F2F2] dark:bg-[#2B2A2A] p-4">
-                    <p className="text-[10px] font-black uppercase tracking-widest opacity-40">Non-Billable</p>
-                    <p className="text-lg font-black mt-1">{formatDuration(timesheetTotals.nonBillableMinutes)}</p>
+                  <div className="rounded-xl border border-[#2B2A2A]/10 bg-[#F5F2F2] p-4 dark:border-[#F5F2F2]/10 dark:bg-[#2B2A2A]">
+                    <p className="text-xs font-bold text-[#2B2A2A]/70 dark:text-[#F5F2F2]/70">Durasi Non-Billable</p>
+                    <p className="mt-1 text-lg font-black">{formatDuration(timesheetTotals.nonBillableMinutes)}</p>
                   </div>
-                  <div className="rounded-2xl border border-[#2B2A2A]/10 dark:border-[#F5F2F2]/10 bg-[#F5F2F2] dark:bg-[#2B2A2A] p-4">
-                    <p className="text-[10px] font-black uppercase tracking-widest opacity-40">Total Biaya</p>
-                    <p className="text-lg font-black mt-1 text-[#5A7ACD]">{formatCurrency(timesheetTotals.totalCost)}</p>
+                  <div className="rounded-xl border border-[#2B2A2A]/10 bg-[#F5F2F2] p-4 dark:border-[#F5F2F2]/10 dark:bg-[#2B2A2A]">
+                    <p className="text-xs font-bold text-[#2B2A2A]/70 dark:text-[#F5F2F2]/70">Total Biaya</p>
+                    <p className="mt-1 text-lg font-black text-[#5A7ACD]">{formatCurrency(timesheetTotals.totalCost)}</p>
                   </div>
                 </div>
 
-                <div className="space-y-4">
-                  {timesheetRows.map((item) => (
-                    <div
-                      key={`${item.dateKey}:${item.matterId}`}
-                      className="rounded-3xl border border-[#2B2A2A]/10 dark:border-[#F5F2F2]/10 bg-[#F5F2F2] dark:bg-[#2B2A2A] p-5 md:p-6"
+                <div
+                  tabIndex={0}
+                  role="region"
+                  aria-labelledby="timesheet-table-caption"
+                  className="overflow-x-auto rounded-xl border border-[#2B2A2A]/10 focus-visible:outline-2 focus-visible:outline-[#5A7ACD] dark:border-[#F5F2F2]/10"
+                >
+                  <table className="w-full min-w-[640px] border-collapse text-left text-sm">
+                    <caption id="timesheet-table-caption" className="sr-only">
+                      Ringkasan timesheet per tanggal dan perkara
+                    </caption>
+                    <thead className="border-b border-[#2B2A2A]/10 bg-[#F5F2F2] text-xs font-bold text-[#2B2A2A]/80 dark:border-[#F5F2F2]/10 dark:bg-[#2B2A2A] dark:text-[#F5F2F2]/80">
+                      <tr>
+                        <th scope="col" className="px-4 py-3">Tanggal</th>
+                        <th scope="col" className="px-4 py-3">Perkara</th>
+                        <th scope="col" className="px-4 py-3 text-right">Total</th>
+                        <th scope="col" className="px-4 py-3 text-right">Billable</th>
+                        <th scope="col" className="px-4 py-3 text-right">Non-Billable</th>
+                        <th scope="col" className="px-4 py-3 text-right">Biaya</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#2B2A2A]/10 dark:divide-[#F5F2F2]/10">
+                      {timesheetRows.map((item) => (
+                        <tr key={`${item.dateKey}:${item.matterId}`} className="hover:bg-[#F5F2F2]/60 dark:hover:bg-[#2B2A2A]/50">
+                          <td className="whitespace-nowrap px-4 py-3.5 font-semibold">{formatDate(item.dateKey)}</td>
+                          <td className="px-4 py-3.5 font-bold">{item.matterLabel}</td>
+                          <td className="whitespace-nowrap px-4 py-3.5 text-right font-mono font-bold">
+                            {formatDuration(item.totalMinutes)}
+                          </td>
+                          <td className="whitespace-nowrap px-4 py-3.5 text-right font-mono">
+                            {formatDuration(item.billableMinutes)}
+                          </td>
+                          <td className="whitespace-nowrap px-4 py-3.5 text-right font-mono">
+                            {formatDuration(item.nonBillableMinutes)}
+                          </td>
+                          <td className="whitespace-nowrap px-4 py-3.5 text-right font-black text-[#5A7ACD]">
+                            {formatCurrency(item.totalCost)}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            ) : (
+              <>
+                <div
+                  tabIndex={0}
+                  role="region"
+                  aria-labelledby="entries-table-caption"
+                  className="hidden overflow-x-auto rounded-xl border border-[#2B2A2A]/10 focus-visible:outline-2 focus-visible:outline-[#5A7ACD] dark:border-[#F5F2F2]/10 md:block"
+                >
+                  <table className="w-full min-w-[780px] border-collapse text-left text-sm">
+                    <caption id="entries-table-caption" className="sr-only">
+                      Daftar entri biaya dan waktu perkara
+                    </caption>
+                    <thead className="border-b border-[#2B2A2A]/10 bg-[#F5F2F2] text-xs font-bold text-[#2B2A2A]/80 dark:border-[#F5F2F2]/10 dark:bg-[#2B2A2A] dark:text-[#F5F2F2]/80">
+                      <tr>
+                        <th scope="col" className="px-4 py-3">Tanggal</th>
+                        <th scope="col" className="px-4 py-3">Perkara &amp; Deskripsi</th>
+                        <th scope="col" className="px-4 py-3">Tipe</th>
+                        <th scope="col" className="px-4 py-3">Kategori</th>
+                        <th scope="col" className="px-4 py-3">Detail</th>
+                        <th scope="col" className="px-4 py-3 text-right">Total Biaya</th>
+                        <th scope="col" className="px-4 py-3 text-right">Aksi</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#2B2A2A]/10 dark:divide-[#F5F2F2]/10">
+                      {entriesForList.map((item) => (
+                        <tr key={item.id} className="hover:bg-[#F5F2F2]/60 dark:hover:bg-[#2B2A2A]/50">
+                          <td className="whitespace-nowrap px-4 py-3.5 font-semibold">{formatDate(item.entryDate)}</td>
+                          <td className="px-4 py-3.5">
+                            <p className="font-bold">{getMatterLabel(item.matter)}</p>
+                            {item.description && (
+                              <p className="mt-0.5 line-clamp-2 text-xs text-[#2B2A2A]/75 dark:text-[#F5F2F2]/75">
+                                {item.description}
+                              </p>
+                            )}
+                          </td>
+                          <td className="whitespace-nowrap px-4 py-3.5">
+                            <div className="flex flex-col items-start gap-1">
+                              <span
+                                className={`rounded-md px-2 py-0.5 text-[11px] font-bold ${
+                                  item.entryType === "TIME"
+                                    ? "bg-[#5A7ACD] text-white"
+                                    : "bg-[#FEB05D] text-[#2B2A2A]"
+                                }`}
+                              >
+                                {item.entryType === "TIME" ? "Waktu" : "Biaya"}
+                              </span>
+                              <span className="text-[11px] font-semibold text-[#2B2A2A]/75 dark:text-[#F5F2F2]/75">
+                                {item.billingType === "BILLABLE" ? "Billable" : "Non-Billable"}
+                              </span>
+                            </div>
+                          </td>
+                          <td className="px-4 py-3.5 font-medium">{item.category || "-"}</td>
+                          <td className="whitespace-nowrap px-4 py-3.5 font-mono text-xs">
+                            {item.entryType === "TIME"
+                              ? formatDuration(item.durationMinutes ?? 0)
+                              : `${item.quantity ?? 1} x ${formatCurrency(item.unitCost ?? item.totalCost)}`}
+                          </td>
+                          <td className="whitespace-nowrap px-4 py-3.5 text-right font-black text-[#5A7ACD]">
+                            {formatCurrency(item.totalCost)}
+                          </td>
+                          <td className="whitespace-nowrap px-4 py-3.5 text-right">
+                            <div className="inline-flex items-center justify-end gap-2">
+                              <button
+                                type="button"
+                                aria-label={`Edit entri ${getMatterLabel(item.matter)}`}
+                                onClick={() => openEditModal(item)}
+                                className="inline-flex min-h-10 items-center gap-1 rounded-lg border border-[#2B2A2A]/15 px-3 text-xs font-bold hover:border-[#5A7ACD] hover:text-[#5A7ACD] focus-visible:outline-2 focus-visible:outline-[#5A7ACD] dark:border-[#F5F2F2]/20"
+                              >
+                                <Pencil size={13} aria-hidden="true" /> Edit
+                              </button>
+                              <button
+                                type="button"
+                                aria-label={`Hapus entri ${getMatterLabel(item.matter)}`}
+                                onClick={() => void handleDelete(item.id)}
+                                disabled={isDeletingId === item.id}
+                                className="inline-flex min-h-10 items-center gap-1 rounded-lg border border-red-300 px-3 text-xs font-bold text-red-600 hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-red-500 disabled:cursor-not-allowed disabled:opacity-60 dark:border-red-500/40 dark:text-red-400 dark:hover:bg-red-500/10"
+                              >
+                                <Trash2 size={13} aria-hidden="true" /> {isDeletingId === item.id ? "Menghapus" : "Hapus"}
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+
+                <div className="space-y-3 md:hidden">
+                  {entriesForList.map((item) => (
+                    <article
+                      key={item.id}
+                      className="rounded-xl border border-[#2B2A2A]/10 bg-[#F5F2F2] p-4 dark:border-[#F5F2F2]/10 dark:bg-[#2B2A2A]"
                     >
-                      <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-                        <div className="space-y-1">
-                          <p className="text-xs font-bold uppercase tracking-widest opacity-50">{formatDate(item.dateKey)}</p>
-                          <p className="text-sm font-black tracking-wide">{item.matterLabel}</p>
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span
+                            className={`rounded-md px-2 py-0.5 text-[11px] font-bold ${
+                              item.entryType === "TIME"
+                                ? "bg-[#5A7ACD] text-white"
+                                : "bg-[#FEB05D] text-[#2B2A2A]"
+                            }`}
+                          >
+                            {item.entryType === "TIME" ? "Waktu" : "Biaya"}
+                          </span>
+                          <span className="rounded-md border border-[#2B2A2A]/15 bg-white px-2 py-0.5 text-[11px] font-semibold dark:border-[#F5F2F2]/15 dark:bg-[#333232]">
+                            {item.billingType === "BILLABLE" ? "Billable" : "Non-Billable"}
+                          </span>
+                          {item.category && (
+                            <span className="text-[11px] font-bold text-[#5A7ACD]">{item.category}</span>
+                          )}
                         </div>
-                        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-right">
-                          <div>
-                            <p className="text-[10px] font-black uppercase tracking-widest opacity-40">Total</p>
-                            <p className="text-sm font-black">{formatDuration(item.totalMinutes)}</p>
-                          </div>
-                          <div>
-                            <p className="text-[10px] font-black uppercase tracking-widest opacity-40">Billable</p>
-                            <p className="text-sm font-black">{formatDuration(item.billableMinutes)}</p>
-                          </div>
-                          <div>
-                            <p className="text-[10px] font-black uppercase tracking-widest opacity-40">Non-Billable</p>
-                            <p className="text-sm font-black">{formatDuration(item.nonBillableMinutes)}</p>
-                          </div>
-                          <div>
-                            <p className="text-[10px] font-black uppercase tracking-widest opacity-40">Biaya</p>
-                            <p className="text-sm font-black text-[#5A7ACD]">{formatCurrency(item.totalCost)}</p>
-                          </div>
+                        <span className="text-xs font-semibold text-[#2B2A2A]/70 dark:text-[#F5F2F2]/70">
+                          {formatDate(item.entryDate)}
+                        </span>
+                      </div>
+
+                      <h3 className="mt-2.5 text-sm font-black">{getMatterLabel(item.matter)}</h3>
+                      {item.description && (
+                        <p className="mt-1 text-xs text-[#2B2A2A]/75 dark:text-[#F5F2F2]/75">{item.description}</p>
+                      )}
+
+                      <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-[#2B2A2A]/10 pt-3 dark:border-[#F5F2F2]/10">
+                        <div>
+                          <p className="text-base font-black text-[#5A7ACD]">{formatCurrency(item.totalCost)}</p>
+                          <p className="font-mono text-xs text-[#2B2A2A]/70 dark:text-[#F5F2F2]/70">
+                            {item.entryType === "TIME"
+                              ? `Durasi ${formatDuration(item.durationMinutes ?? 0)}`
+                              : `${item.quantity ?? 1} x ${formatCurrency(item.unitCost ?? item.totalCost)}`}
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => openEditModal(item)}
+                            className="inline-flex min-h-11 items-center gap-1 rounded-xl border border-[#2B2A2A]/15 bg-white px-3.5 text-xs font-bold hover:border-[#5A7ACD] hover:text-[#5A7ACD] dark:border-[#F5F2F2]/20 dark:bg-[#333232]"
+                          >
+                            <Pencil size={14} aria-hidden="true" /> Edit
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => void handleDelete(item.id)}
+                            disabled={isDeletingId === item.id}
+                            className="inline-flex min-h-11 items-center gap-1 rounded-xl border border-red-300 bg-white px-3.5 text-xs font-bold text-red-600 hover:bg-red-50 disabled:opacity-60 dark:border-red-500/40 dark:bg-[#333232] dark:text-red-400"
+                          >
+                            <Trash2 size={14} aria-hidden="true" /> {isDeletingId === item.id ? "Menghapus" : "Hapus"}
+                          </button>
                         </div>
                       </div>
-                    </div>
+                    </article>
                   ))}
                 </div>
               </>
-            ) : (
-              <div className="space-y-4">
-                {entriesForList.map((item) => (
-                  <div
-                    key={item.id}
-                    className="rounded-3xl border border-[#2B2A2A]/10 dark:border-[#F5F2F2]/10 bg-[#F5F2F2] dark:bg-[#2B2A2A] p-5 md:p-6"
-                  >
-                    <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
-                      <div className="space-y-2">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className={`px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest ${item.entryType === "TIME" ? "bg-[#5A7ACD] text-white" : "bg-[#FEB05D] text-[#2B2A2A]"}`}>
-                            {item.entryType}
-                          </span>
-                          <span className="px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest bg-white dark:bg-[#333232] border border-[#2B2A2A]/10 dark:border-[#F5F2F2]/10">
-                            {item.billingType}
-                          </span>
-                          {item.category && (
-                            <span className="px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest bg-white/80 dark:bg-[#333232] text-[#5A7ACD]">
-                              {item.category}
-                            </span>
-                          )}
-                        </div>
-
-                        <p className="text-sm font-black tracking-wide">{getMatterLabel(item.matter)}</p>
-                        <p className="text-xs font-bold opacity-50 uppercase tracking-widest">{formatDate(item.entryDate)}</p>
-
-                        {item.description && (
-                          <p className="text-sm font-semibold opacity-80">{item.description}</p>
-                        )}
-
-                        <div className="text-lg font-black tracking-tight text-[#5A7ACD]">
-                          {formatCurrency(item.totalCost)}
-                        </div>
-                      </div>
-
-                      <div className="flex items-center gap-2 self-end md:self-start">
-                        <button
-                          onClick={() => openEditModal(item)}
-                          className="px-4 py-2 rounded-xl border border-[#2B2A2A]/10 dark:border-[#F5F2F2]/10 text-[10px] font-black uppercase tracking-widest hover:border-[#5A7ACD] hover:text-[#5A7ACD] transition-all"
-                        >
-                          <span className="inline-flex items-center gap-1">
-                            <Pencil size={14} /> Edit
-                          </span>
-                        </button>
-                        <button
-                          onClick={() => void handleDelete(item.id)}
-                          disabled={isDeletingId === item.id}
-                          className="px-4 py-2 rounded-xl border border-red-300 dark:border-red-500/40 text-[10px] font-black uppercase tracking-widest text-red-500 hover:bg-red-500/10 transition-all disabled:opacity-60"
-                        >
-                          <span className="inline-flex items-center gap-1">
-                            <Trash2 size={14} /> {isDeletingId === item.id ? "Deleting" : "Delete"}
-                          </span>
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
             )}
-          </div>
+          </section>
         )}
+        </section>
+
+        
 
         {modalType && (
           <CostJournalModal
