@@ -1,18 +1,15 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Calendar,
   ChevronDown,
   Clock,
   DollarSign,
   Download,
-  Play,
   Plus,
   Search,
-  Square,
   Trash2,
-  Upload,
   Pencil,
 } from "lucide-react";
 import {
@@ -22,6 +19,7 @@ import {
   CostJournalItem,
 } from "@/services/cost-journal";
 import { matterService, MatterItem } from "@/services/matters";
+import CostJournalModal from "./CostJournalModal";
 
 const DEFAULT_HOURLY_RATE = 500_000;
 
@@ -117,65 +115,6 @@ type TimesheetSummaryRow = {
   totalCost: number;
 };
 
-const ScrollPicker = ({
-  value,
-  onChange,
-  range,
-  label,
-}: {
-  value: number;
-  onChange: (v: number) => void;
-  range: number[];
-  label: string;
-}) => {
-  const containerRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!containerRef.current) return;
-    containerRef.current.scrollTo({ top: value * 40, behavior: "smooth" });
-  }, [value]);
-
-  const handleScroll = () => {
-    if (!containerRef.current) {
-      return;
-    }
-
-    const scrollY = containerRef.current.scrollTop;
-    const index = Math.round(scrollY / 40);
-    if (range[index] !== undefined && range[index] !== value) {
-      onChange(range[index]);
-    }
-  };
-
-  return (
-    <div className="flex flex-col items-center gap-2">
-      <span className="text-[10px] font-black uppercase opacity-20 tracking-widest">{label}</span>
-      <div className="relative h-[120px] w-24 overflow-hidden group">
-        <div className="absolute top-0 inset-x-0 h-10 bg-gradient-to-b from-[#F5F2F2] dark:from-[#2B2A2A] to-transparent z-10 pointer-events-none" />
-        <div className="absolute bottom-0 inset-x-0 h-10 bg-gradient-to-t from-[#F5F2F2] dark:from-[#2B2A2A] to-transparent z-10 pointer-events-none" />
-        <div className="absolute top-1/2 left-0 w-full h-10 -translate-y-1/2 border-y border-[#5A7ACD]/30 bg-[#5A7ACD]/5 pointer-events-none" />
-
-        <div
-          ref={containerRef}
-          onScroll={handleScroll}
-          className="h-full overflow-y-scroll no-scrollbar snap-y snap-mandatory py-10"
-        >
-          {range.map((num) => (
-            <div
-              key={num}
-              className={`h-10 flex items-center justify-center text-xl font-black transition-opacity snap-center ${
-                value === num ? "text-[#5A7ACD] opacity-100" : "opacity-20"
-              }`}
-            >
-              {num.toString().padStart(2, "0")}
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-};
-
 export default function CostJournalPage() {
   const [activeTab, setActiveTab] = useState<JournalTab>("ENTRIES");
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
@@ -205,11 +144,6 @@ export default function CostJournalPage() {
   const [isSaving, setIsSaving] = useState(false);
   const [isDeletingId, setIsDeletingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-
-  const fileInputRef = useRef<HTMLInputElement>(null);
-
-  const hoursRange = Array.from({ length: 24 }, (_, i) => i);
-  const minutesRange = Array.from({ length: 60 }, (_, i) => i);
 
   const resetForm = useCallback(() => {
     const today = new Date();
@@ -296,11 +230,6 @@ export default function CostJournalPage() {
     () => (modalType === "Expense" ? EXPENSE_CATEGORY_OPTIONS : TIME_CATEGORY_OPTIONS),
     [modalType],
   );
-
-  const estimatedTimeCost = useMemo(() => {
-    const totalMinutes = selectedHours * 60 + selectedMinutes;
-    return Math.round((totalMinutes * DEFAULT_HOURLY_RATE) / 60);
-  }, [selectedHours, selectedMinutes]);
 
   const hasInvalidPeriod = Boolean(periodStart && periodEnd && periodStart > periodEnd);
 
@@ -883,243 +812,40 @@ export default function CostJournalPage() {
             )}
           </div>
         )}
+
+        {modalType && (
+          <CostJournalModal
+            modalType={modalType}
+            editingId={editingId}
+            onClose={() => { setModalType(null); resetForm(); }}
+            onSave={handleSave}
+            isSaving={isSaving}
+            billingType={billingType}
+            setBillingType={setBillingType}
+            matterId={matterId}
+            setMatterId={setMatterId}
+            matters={matters}
+            category={category}
+            setCategory={setCategory}
+            categoryOptions={categoryOptions}
+            entryDate={entryDate}
+            setEntryDate={setEntryDate}
+            totalCostInput={totalCostInput}
+            setTotalCostInput={setTotalCostInput}
+            quantityInput={quantityInput}
+            setQuantityInput={setQuantityInput}
+            description={description}
+            setDescription={setDescription}
+            selectedHours={selectedHours}
+            setSelectedHours={setSelectedHours}
+            selectedMinutes={selectedMinutes}
+            setSelectedMinutes={setSelectedMinutes}
+            isTimerRunning={isTimerRunning}
+            setIsTimerRunning={setIsTimerRunning}
+            getMatterLabel={getMatterLabel}
+          />
+        )}
       </div>
-
-      {modalType && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#2B2A2A]/80 backdrop-blur-md p-4 animate-in fade-in duration-300">
-          <div className="bg-[#F5F2F2] dark:bg-[#2B2A2A] w-full max-w-xl rounded-[3rem] border border-[#2B2A2A]/10 dark:border-[#F5F2F2]/10 shadow-2xl flex flex-col max-h-[95vh] overflow-hidden animate-in zoom-in duration-300 text-[#2B2A2A] dark:text-[#F5F2F2]">
-            <div className="p-8 border-b border-[#2B2A2A]/5 dark:border-[#F5F2F2]/10 flex items-center justify-between bg-white dark:bg-[#333232]">
-              <div className="flex items-center gap-4">
-                <div className="bg-[#5A7ACD] p-3 rounded-2xl text-white shadow-lg shadow-[#5A7ACD]/20">
-                  <Clock size={24} />
-                </div>
-                <div>
-                  <h2 className="text-2xl font-black uppercase tracking-tighter leading-tight">
-                    {editingId ? "Edit" : "Tambah"} {modalType === "Expense" ? "Pengeluaran" : "Aktivitas"}
-                  </h2>
-                </div>
-              </div>
-              {modalType === "Time" && (
-                <button
-                  onClick={() => setIsTimerRunning((prev) => !prev)}
-                  className={`flex items-center gap-4 font-mono text-xl font-black px-5 py-2 rounded-2xl shadow-lg transition-all ${isTimerRunning ? "bg-[#FEB05D] text-[#2B2A2A]" : "bg-[#5A7ACD] text-white"}`}
-                >
-                  {selectedHours.toString().padStart(2, "0")}:{selectedMinutes
-                    .toString()
-                    .padStart(2, "0")}:00
-                  {isTimerRunning ? <Square size={20} className="fill-current" /> : <Play size={20} className="fill-current" />}
-                </button>
-              )}
-            </div>
-
-            <div className="p-10 space-y-8 overflow-y-auto no-scrollbar">
-              {modalType === "Time" && (
-                <div className="flex justify-center items-center gap-8 py-6 border-b border-[#2B2A2A]/5 dark:border-[#F5F2F2]/5">
-                  <div className="flex flex-col items-center gap-4">
-                    <ScrollPicker label="Jam" value={selectedHours} onChange={setSelectedHours} range={hoursRange} />
-                    <div className="text-[10px] font-black opacity-60">{selectedHours} Jam</div>
-                  </div>
-                  <div className="text-2xl font-black opacity-20 pt-6">:</div>
-                  <div className="flex flex-col items-center gap-4">
-                    <ScrollPicker
-                      label="Menit"
-                      value={selectedMinutes}
-                      onChange={setSelectedMinutes}
-                      range={minutesRange}
-                    />
-                    <div className="text-[10px] font-black opacity-60">{selectedMinutes} Menit</div>
-                  </div>
-                </div>
-              )}
-
-              <div className="flex bg-[#F5F2F2] dark:bg-[#2B2A2A] p-1.5 rounded-2xl border border-[#2B2A2A]/5 w-fit">
-                <button
-                  onClick={() => setBillingType("BILLABLE")}
-                  className={`${billingType === "BILLABLE" ? "bg-[#5A7ACD] text-white shadow-lg" : "opacity-40"} px-6 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest`}
-                >
-                  Berbayar
-                </button>
-                <button
-                  onClick={() => setBillingType("NON_BILLABLE")}
-                  className={`${billingType === "NON_BILLABLE" ? "bg-[#5A7ACD] text-white shadow-lg" : "opacity-40"} px-6 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest`}
-                >
-                  Non Berbayar
-                </button>
-              </div>
-
-              <div className="space-y-6">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div className="space-y-2">
-                    <label className="text-[10px] uppercase font-black opacity-40 ml-1 tracking-widest">Perkara</label>
-                    <div className="relative">
-                      <select
-                        value={matterId}
-                        onChange={(e) => setMatterId(e.target.value)}
-                        className="w-full bg-white dark:bg-[#333232] border border-[#2B2A2A]/10 dark:border-[#F5F2F2]/10 rounded-2xl p-4 text-sm font-bold outline-none appearance-none focus:border-[#5A7ACD]"
-                      >
-                        <option value="">Pilih Perkara</option>
-                        {matters.map((item) => (
-                          <option key={item.id} value={item.id}>
-                            {getMatterLabel(item)}
-                          </option>
-                        ))}
-                      </select>
-                      <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 opacity-40 pointer-events-none" size={16} />
-                    </div>
-                  </div>
-                  <div className="space-y-2">
-                    <label className="text-[10px] uppercase font-black opacity-40 ml-1 tracking-widest">Kategori</label>
-                    <div className="relative">
-                      <select
-                        value={category}
-                        onChange={(e) => setCategory(e.target.value)}
-                        className="w-full bg-white dark:bg-[#333232] border border-[#2B2A2A]/10 dark:border-[#F5F2F2]/10 rounded-2xl p-4 text-sm font-bold outline-none appearance-none focus:border-[#5A7ACD]"
-                      >
-                        <option value="">Pilih Kategori</option>
-                        {categoryOptions.map((item) => (
-                          <option key={item} value={item}>
-                            {item}
-                          </option>
-                        ))}
-                      </select>
-                      <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 opacity-40 pointer-events-none" size={16} />
-                    </div>
-                  </div>
-                </div>
-
-                <div className="space-y-2">
-                  <label className="text-[10px] uppercase font-black opacity-40 ml-1 tracking-widest">Tanggal</label>
-                  <div className="relative">
-                    <input
-                      type="date"
-                      value={entryDate}
-                      onChange={(e) => setEntryDate(e.target.value)}
-                      className="w-full bg-white dark:bg-[#333232] border border-[#2B2A2A]/10 dark:border-[#F5F2F2]/10 rounded-2xl p-4 text-sm font-bold outline-none focus:border-[#5A7ACD]"
-                    />
-                    <Calendar className="absolute right-4 top-1/2 -translate-y-1/2 opacity-40 pointer-events-none" size={18} />
-                  </div>
-                </div>
-
-                {modalType === "Expense" ? (
-                  <div className="grid grid-cols-2 gap-6">
-                    <div className="space-y-2">
-                      <label className="text-[10px] uppercase font-black opacity-40 ml-1 tracking-widest">Total Harga</label>
-                      <input
-                        type="number"
-                        min={0}
-                        value={totalCostInput}
-                        onChange={(e) => setTotalCostInput(e.target.value)}
-                        placeholder="0"
-                        className="w-full bg-white dark:bg-[#333232] border border-[#2B2A2A]/10 dark:border-[#F5F2F2]/10 rounded-2xl p-4 text-sm font-bold outline-none focus:border-[#5A7ACD]"
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <label className="text-[10px] uppercase font-black opacity-40 ml-1 tracking-widest">Kuantitas</label>
-                      <input
-                        type="number"
-                        min={1}
-                        value={quantityInput}
-                        onChange={(e) => setQuantityInput(e.target.value)}
-                        placeholder="1"
-                        className="w-full bg-white dark:bg-[#333232] border border-[#2B2A2A]/10 dark:border-[#F5F2F2]/10 rounded-2xl p-4 text-sm font-bold outline-none focus:border-[#5A7ACD]"
-                      />
-                    </div>
-                  </div>
-                ) : (
-                  <div className="space-y-6">
-                    <div className="space-y-2">
-                      <label className="text-[10px] uppercase font-black opacity-40 ml-1 tracking-widest">Anggota Perkara</label>
-                      <div className="relative">
-                        <select className="w-full bg-white dark:bg-[#333232] border border-[#2B2A2A]/10 dark:border-[#F5F2F2]/10 rounded-2xl p-4 text-sm font-bold outline-none appearance-none focus:border-[#5A7ACD]">
-                          <option value="">Pilih Anggota</option>
-                          <option>Aufa Hajran</option>
-                          <option>Rina Wijaya</option>
-                          <option>Budi Santoso</option>
-                        </select>
-                        <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 opacity-40 pointer-events-none" size={16} />
-                      </div>
-                    </div>
-
-                    <div className="space-y-2">
-                      <label className="text-[10px] uppercase font-black opacity-40 ml-1 tracking-widest">Biaya Per Jam</label>
-                      <div className="relative">
-                        <input
-                          type="number"
-                          min={0}
-                          value={totalCostInput}
-                          onChange={(e) => setTotalCostInput(e.target.value)}
-                          placeholder="0"
-                          className="w-full bg-white dark:bg-[#333232] border border-[#2B2A2A]/10 dark:border-[#F5F2F2]/10 rounded-2xl p-4 text-sm font-bold outline-none focus:border-[#5A7ACD] pr-20"
-                        />
-                        <span className="absolute right-4 top-1/2 -translate-y-1/2 text-[10px] font-black opacity-40 uppercase tracking-widest">Per Jam</span>
-                      </div>
-                    </div>
-
-                    <div className="space-y-4">
-                      <div className="flex items-center justify-between p-4 bg-[#F5F2F2] dark:bg-[#2B2A2A]/50 rounded-2xl border border-[#2B2A2A]/5 dark:border-[#F5F2F2]/10">
-                        <label className="text-[10px] font-black uppercase tracking-widest cursor-pointer">Kustom Fee</label>
-                        <input type="checkbox" className="w-5 h-5 rounded border-2 border-[#5A7ACD] cursor-pointer" />
-                      </div>
-
-                      <div className="p-4 bg-[#5A7ACD]/5 rounded-2xl border border-[#5A7ACD]/10">
-                        <label className="text-[10px] text-[#5A7ACD] font-black uppercase tracking-widest block mb-2">Total Biaya</label>
-                        <div className="text-2xl font-black tracking-tighter">Rp 0,00</div>
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                <div className="space-y-2">
-                  <label className="text-[10px] uppercase font-black opacity-40 ml-1 tracking-widest">Deskripsi</label>
-                  <textarea
-                    value={description}
-                    onChange={(e) => setDescription(e.target.value)}
-                    placeholder="Tingkatkan akun kamu untuk unggu file"
-                    rows={3}
-                    className="w-full bg-white dark:bg-[#333232] border border-[#2B2A2A]/10 dark:border-[#F5F2F2]/10 rounded-2xl p-5 text-sm font-bold outline-none resize-none focus:border-[#5A7ACD] transition-all"
-                  />
-                </div>
-              </div>
-
-              {modalType === "Expense" && (
-                <div className="pt-6 space-y-3 border-t border-[#2B2A2A]/5 dark:border-[#F5F2F2]/5">
-                  <label className="text-[10px] uppercase font-black text-[#5A7ACD] tracking-widest ml-1">Unggah Bukti</label>
-                  <label
-                    htmlFor="cost-upload"
-                    className="border-2 border-dashed border-[#2B2A2A]/10 dark:border-[#F5F2F2]/10 rounded-[2rem] p-12 flex flex-col items-center justify-center bg-white/50 dark:bg-black/10 hover:border-[#5A7ACD] hover:bg-[#5A7ACD]/5 transition-all cursor-pointer group text-center"
-                  >
-                    <div className="bg-[#5A7ACD]/10 p-5 rounded-full mb-4 group-hover:scale-110 transition-transform">
-                      <Upload className="text-[#5A7ACD]" size={32} />
-                    </div>
-                    <p className="text-sm font-black">Drag and drop file atau klik untuk memilih file</p>
-                    <p className="text-[10px] font-bold opacity-40 mt-1 uppercase tracking-widest">(Batas ukuran 5GB)</p>
-                    <input id="cost-upload" type="file" ref={fileInputRef} className="hidden" />
-                  </label>
-                </div>
-              )}
-            </div>
-
-            <div className="p-10 bg-white dark:bg-[#333232] flex justify-end items-center gap-6 border-t border-[#2B2A2A]/5 dark:border-[#F5F2F2]/10">
-              <button
-                onClick={() => {
-                  setModalType(null);
-                  resetForm();
-                }}
-                className="text-[10px] font-black uppercase tracking-widest opacity-40 hover:opacity-100 transition-all"
-              >
-                Batal
-              </button>
-              <button
-                onClick={() => void handleSave()}
-                disabled={isSaving}
-                className="px-12 py-4 bg-[#5A7ACD] hover:bg-[#FEB05D] text-white hover:text-[#2B2A2A] font-black rounded-2xl transition-all text-xs uppercase tracking-[0.2em] shadow-xl shadow-[#5A7ACD]/20 active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed"
-              >
-                {isSaving ? "Menyimpan..." : "Konfirmasi"}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
