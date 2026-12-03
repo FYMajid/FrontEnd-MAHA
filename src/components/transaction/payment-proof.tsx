@@ -190,8 +190,9 @@ export default function PaymentProofPage() {
           >
             <Plus size={18} /> Add Proof
           </button>
+        </div>
 
-           {/* --- DATA TABLE / EMPTY STATE --- */}
+        {/* --- DATA TABLE / EMPTY STATE --- */}
         {proofs.length === 0 ? (
         <div className="bg-white dark:bg-[#333232] border border-[#2B2A2A]/5 dark:border-[#F5F2F2]/10 rounded-[3rem] p-24 text-center flex flex-col items-center justify-center min-h-[500px] shadow-xl shadow-[#2B2A2A]/5 dark:shadow-none">
           <div className="relative mb-8 group transition-transform hover:scale-105">
@@ -284,9 +285,6 @@ export default function PaymentProofPage() {
           </div>
         </div>
         )}
-        </div>
-
-       
 
         {/* --- MODAL ADD PAYMENT PROOF --- */}
         {isModalOpen && (

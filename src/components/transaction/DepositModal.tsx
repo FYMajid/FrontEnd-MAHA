@@ -165,7 +165,7 @@ export default function DepositModal({
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-10 space-y-4">
+        <form onSubmit={handleSubmit} className="flex-1 p-9 space-y-4">
           <div className="relative">
             <select
               id={`${dialogId}-client`}
