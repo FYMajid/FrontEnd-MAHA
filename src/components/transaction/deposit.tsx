@@ -1,10 +1,11 @@
 "use client";
 
-import React, { useState, useEffect } from 'react';
-import { Search, Plus, Trash2, X, ChevronDown, Calendar, FileText, Landmark, Edit2, Eye, TrendingDown } from 'lucide-react';
-import { transactionService, DepositRecord } from '@/services/transactions';
-import { contactService } from '@/services/contacts';
-import { matterService, MatterItem } from '@/services/matters';
+import React, { useState, useEffect } from "react";
+import { Search, Plus, Trash2, X, ChevronDown, Calendar, FileText, Landmark, Edit2, Eye, TrendingDown } from "lucide-react";
+import { transactionService, DepositRecord } from "@/services/transactions";
+import { contactService } from "@/services/contacts";
+import { matterService, MatterItem } from "@/services/matters";
+import DepositModal from "@/components/transaction/DepositModal";
 
 export default function DepositPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -64,36 +65,36 @@ export default function DepositPage() {
     }
   }, [clientId]);
 
-  const handleSaveDeposit = async () => {
+  const handleSaveDeposit = async (data: { action: 'ADD' | 'REFUND'; clientId: string; matterId: string | null; transactionDate: string; amount: number; paymentMethod: string; referenceNo: string; description: string }) => {
     try {
       setIsSaving(true);
       
-      if (!clientId || !transactionDate || !amount) {
+      if (!data.clientId || !data.transactionDate || !data.amount) {
         alert('Mohon lengkapi semua field yang wajib diisi');
         return;
       }
 
       const payload = {
-        action: modalType,
-        clientId,
-        matterId: matterId || null,
-        transactionDate,
-        amount: parseFloat(amount),
-        paymentMethod,
-        referenceNo,
-        description,
+        action: data.action,
+        clientId: data.clientId,
+        matterId: data.matterId || null,
+        transactionDate: data.transactionDate,
+        amount: data.amount,
+        paymentMethod: data.paymentMethod,
+        referenceNo: data.referenceNo,
+        description: data.description,
       };
 
       if (editingId) {
         // For editing, use updateDepositAccount which takes a different DTO
         await transactionService.updateDeposit(editingId, {
-          clientId,
-          matterId: matterId || null,
-          transactionDate,
-          amount: parseFloat(amount),
-          paymentMethod,
-          referenceNo,
-          description,
+          clientId: data.clientId,
+          matterId: data.matterId || null,
+          transactionDate: data.transactionDate,
+          amount: data.amount,
+          paymentMethod: data.paymentMethod,
+          referenceNo: data.referenceNo,
+          description: data.description,
         });
       } else {
         await transactionService.createDeposit(payload);
@@ -154,9 +155,8 @@ export default function DepositPage() {
   };
 
   
-
   return (
-    <div className="min-h-screen bg-[#F5F2F2] dark:bg-[#2B2A2A] text-[#2B2A2A] dark:text-[#F5F2F2] p-4 md:p-10 transition-colors duration-500 font-sans">
+    <div className="min-h-screen bg-[#F5F2F2] dark:bg-[#2B2A2A] text-[#2B2A2A] dark:text-[#F5F2F2] transition-colors duration-500 font-sans">
       <div className="max-w-7xl mx-auto">
         
         {/* --- HEADER & ACTIONS --- */}
@@ -187,7 +187,8 @@ export default function DepositPage() {
           </div>
         </div>
 
-       
+        
+ 
 
         {/* --- DATA TABLE / EMPTY STATE --- */}
         {deposits.length === 0 ? (
@@ -275,165 +276,18 @@ export default function DepositPage() {
         </div>
         )}
 
-
         {/* --- MODAL ADD/REFUND DEPOSIT --- */}
         {isModalOpen && (
-          <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#2B2A2A]/80 backdrop-blur-md p-4 animate-in fade-in duration-300">
-            <div className="bg-[#F5F2F2] dark:bg-[#2B2A2A] w-full max-w-lg max-h-[90vh] rounded-[3rem] border border-[#2B2A2A]/10 dark:border-[#F5F2F2]/10 shadow-2xl flex flex-col animate-in zoom-in duration-300 overflow-hidden text-[#2B2A2A] dark:text-[#F5F2F2]">
-              
-              <div className="p-8 border-b border-[#2B2A2A]/5 dark:border-[#F5F2F2]/10 flex justify-between items-center shrink-0 bg-white dark:bg-[#333232]">
-                <div className="flex items-center gap-4">
-                  <div className="bg-[#5A7ACD] p-3 rounded-2xl text-white shadow-lg shadow-[#5A7ACD]/20">
-                    {modalType === 'ADD' ? <Plus size={24} /> : <TrendingDown size={24} />}
-                  </div>
-                  <div>
-                    <h2 className="text-2xl font-black uppercase tracking-tighter leading-tight">{modalType === 'ADD' ? 'Tambah' : 'Pengembalian'} Deposit</h2>
-                    <p className="text-[10px] font-black opacity-40 uppercase tracking-widest mt-1">Sistem Keuangan Perkara MAHA</p>
-                  </div>
-                </div>
-                <button onClick={handleCloseModal} className="p-2 hover:bg-[#2B2A2A]/5 dark:hover:bg-[#F5F2F2]/5 rounded-full transition-all">
-                  <X size={28} />
-                </button>
-              </div>
-
-              <div className="p-10 space-y-4 overflow-y-auto text-[#2B2A2A] dark:text-[#F5F2F2]">
-                
-                {/* KLIEN */}
-                <div className="relative">
-                  <select 
-                    value={clientId}
-                    onChange={(e) => setClientId(e.target.value)}
-                    className="w-full bg-white dark:bg-[#333232] border border-[#2B2A2A]/10 dark:border-[#F5F2F2]/10 rounded-xl p-4 text-sm font-bold outline-none appearance-none focus:border-[#5A7ACD]"
-                  >
-                    <option value="" disabled hidden>Klien</option>
-                    {contacts.map(contact => (
-                      <option key={contact.id} value={contact.id}>{contact.name}</option>
-                    ))}
-                  </select>
-                  <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 opacity-40 pointer-events-none" size={16}/>
-                </div>
-
-                {/* PERKARA */}
-                <div className="relative">
-                  <select 
-                    value={matterId || ''}
-                    onChange={(e) => setMatterId(e.target.value || null)}
-                    disabled={!clientId}
-                    className="w-full bg-white dark:bg-[#333232] border border-[#2B2A2A]/10 dark:border-[#F5F2F2]/10 rounded-xl p-4 text-sm font-bold outline-none appearance-none focus:border-[#5A7ACD] disabled:opacity-50"
-                  >
-                    <option value="" disabled hidden>Perkara</option>
-                    {matters
-                      .filter((m: MatterItem) => m.clientId === clientId)
-                      .map(matter => (
-                        <option key={matter.id} value={matter.id}>{matter.caseArea} - {matter.caseType}</option>
-                      ))}
-                  </select>
-                  <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 opacity-40 pointer-events-none" size={16}/>
-                </div>
-
-                {/* TANGGAL */}
-                <div className="relative">
-                  <input 
-                    type="date" 
-                    value={transactionDate}
-                    onChange={(e) => setTransactionDate(e.target.value)}
-                    className="w-full bg-white dark:bg-[#333232] border border-[#2B2A2A]/10 dark:border-[#F5F2F2]/10 rounded-xl p-4 text-sm font-bold outline-none focus:border-[#5A7ACD] appearance-none"
-                    style={{ color: transactionDate ? 'inherit' : 'transparent' }}
-                  />
-                  {!transactionDate && (
-                    <span className="absolute left-4 top-1/2 -translate-y-1/2 text-sm font-bold pointer-events-none opacity-70">
-                      Tanggal
-                    </span>
-                  )}
-                  <Calendar className="absolute right-4 top-1/2 -translate-y-1/2 opacity-40 pointer-events-none" size={16}/>
-                </div>
-
-                {/* BUKTI PENERIMAAN */}
-                <div className="relative">
-                  <select 
-                    value={receiptProof}
-                    onChange={(e) => setReceiptProof(e.target.value)}
-                    className="w-full bg-white dark:bg-[#333232] border border-[#2B2A2A]/10 dark:border-[#F5F2F2]/10 rounded-xl p-4 text-sm font-bold outline-none appearance-none focus:border-[#5A7ACD]"
-                  >
-                    <option value="" disabled hidden>Bukti Penerimaan</option>
-                    <option value="Kuitansi">Kuitansi</option>
-                    <option value="Invoice">Invoice</option>
-                    <option value="Nota">Nota</option>
-                    <option value="Lainnya">Lainnya</option>
-                  </select>
-                  <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 opacity-40 pointer-events-none" size={16}/>
-                </div>
-
-                {/* METODE PENERIMAAN */}
-                <div className="relative">
-                  <select 
-                    value={paymentMethod}
-                    onChange={(e) => setPaymentMethod(e.target.value)}
-                    className="w-full bg-white dark:bg-[#333232] border border-[#2B2A2A]/10 dark:border-[#F5F2F2]/10 rounded-xl p-4 text-sm font-bold outline-none appearance-none focus:border-[#5A7ACD]"
-                  >
-                    <option value="" disabled hidden>Metode Penerimaan</option>
-                    <option value="Bank Transfer">Bank Transfer</option>
-                    <option value="Cash">Cash</option>
-                    <option value="Check">Check</option>
-                  </select>
-                  <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 opacity-40 pointer-events-none" size={16}/>
-                </div>
-
-                {/* REKENING BANK TUJUAN */}
-                <div className="relative">
-                  <select 
-                    value={destinationBank}
-                    onChange={(e) => setDestinationBank(e.target.value)}
-                    className="w-full bg-white dark:bg-[#333232] border border-[#2B2A2A]/10 dark:border-[#F5F2F2]/10 rounded-xl p-4 text-sm font-bold outline-none appearance-none focus:border-[#5A7ACD]"
-                  >
-                    <option value="" disabled hidden>Rekening Bank Tujuan</option>
-                    <option value="BCA">BCA</option>
-                    <option value="Mandiri">Mandiri</option>
-                    <option value="BNI">BNI</option>
-                    <option value="BRI">BRI</option>
-                  </select>
-                  <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 opacity-40 pointer-events-none" size={16}/>
-                </div>
-
-                {/* JUMLAH */}
-                <div className="relative">
-                  <input 
-                    type="number" 
-                    placeholder="Jumlah"
-                    value={amount}
-                    onChange={(e) => setAmount(e.target.value)}
-                    className="w-full bg-white dark:bg-[#333232] border border-[#2B2A2A]/10 dark:border-[#F5F2F2]/10 rounded-xl p-4 text-sm font-bold outline-none focus:border-[#5A7ACD]" 
-                  />
-                </div>
-
-                {/* SALDO DEPOSIT */}
-                {modalType === 'REFUND' && (
-                  <div className="pt-4 mt-2">
-                    <h3 className="text-[#5A7ACD] font-bold text-sm mb-3">Saldo Deposit</h3>
-                    <div className="w-full bg-[#2B2A2A]/5 dark:bg-[#333232] rounded-xl p-4 text-sm font-bold text-[#2B2A2A] dark:text-[#F5F2F2]">
-                      Saldo : Rp 0,00
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              <div className="p-10 shrink-0 bg-white dark:bg-[#333232] flex justify-end items-center gap-6 border-t border-[#2B2A2A]/5 dark:border-[#F5F2F2]/10">
-                <button 
-                  onClick={handleCloseModal} 
-                  className="text-sm font-bold opacity-80 hover:opacity-100 transition-all px-4 py-2"
-                >
-                  Batal
-                </button>
-                <button 
-                  onClick={handleSaveDeposit}
-                  disabled={isSaving}
-                  className="px-8 py-3 bg-[#5A7ACD] hover:bg-[#FEB05D] disabled:opacity-50 text-[#F5F2F2] hover:text-[#2B2A2A] font-bold rounded-xl transition-all text-sm shadow-xl shadow-[#5A7ACD]/20 active:scale-95"
-                >
-                  {isSaving ? 'Processing...' : 'Konfirmasi'}
-                </button>
-              </div>
-            </div>
-          </div>
+          <DepositModal
+            isOpen={isModalOpen}
+            onClose={handleCloseModal}
+            onSave={handleSaveDeposit}
+            modalType={modalType}
+            contacts={contacts.map(c => ({ id: c.id, name: c.name }))}
+            matters={matters.map(m => ({ id: m.id, caseArea: m.caseArea, caseType: m.caseType, clientId: m.clientId }))}
+            editingDeposit={editingId ? deposits.find(d => d.id === editingId) || null : null}
+            isSaving={isSaving}
+          />
         )}
       </div>
     </div>
