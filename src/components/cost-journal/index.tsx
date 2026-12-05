@@ -548,7 +548,7 @@ export default function CostJournalPage() {
   }, [activeTab, entriesForList, periodEnd, periodStart, timesheetRows]);
 
   return (
-    <div className="min-h-screen bg-[#F5F2F2] px-4 py-6 font-sans text-[#2B2A2A] dark:bg-[#2B2A2A] dark:text-[#F5F2F2] md:px-10 md:py-10">
+    <div className="bg-[#F5F2F2] px-4 py-6 font-sans text-[#2B2A2A] dark:bg-[#2B2A2A] dark:text-[#F5F2F2] md:px-10 md:py-10">
       <div className="mx-auto max-w-7xl space-y-6">
         <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-4">

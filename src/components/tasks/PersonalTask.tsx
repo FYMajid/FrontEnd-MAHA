@@ -70,7 +70,7 @@ export default function PersonalTaskPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F5F2F2] dark:bg-[#2B2A2A] transition-colors duration-300">
+    <div className="bg-[#F5F2F2] dark:bg-[#2B2A2A] transition-colors duration-300">
       {/* Header & Filter Bar */}
       <div className="flex flex-wrap items-center gap-3 mb-8 bg-white dark:bg-[#333232] p-4 rounded-[2rem] border border-[#2B2A2A]/5 dark:border-[#F5F2F2]/10 shadow-sm">
         {/* Button Time Entries - Active */}

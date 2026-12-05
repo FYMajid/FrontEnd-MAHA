@@ -1,5 +1,5 @@
-import MePage from "@/components/me";
+import MePageContent from "@/components/me";
 
 export default function Page() {
-  return <MePage />;
+  return <MePageContent />;
 }

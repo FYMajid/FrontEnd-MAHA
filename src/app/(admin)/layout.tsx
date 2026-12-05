@@ -33,12 +33,12 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   }
 
   return (
-    <div className="min-h-screen bg-[#F5F2F2] dark:bg-[#2B2A2A]">
+    <div className="flex min-h-dvh flex-col bg-[#F5F2F2] dark:bg-[#2B2A2A]">
       <AppSidebar />
 
       {/* Main Content Area */}
       <div
-        className={`flex min-h-screen min-w-0 flex-col transition-all duration-500 ease-in-out ${isMobileOpen ? "ml-0" : desktopMargin
+        className={`flex min-w-0 flex-1 flex-col transition-all duration-500 ease-in-out ${isMobileOpen ? "ml-0" : desktopMargin
           }`}
       >
         {/* Header persistent: dipasang sekali di layout, tidak remount saat pindah halaman */}

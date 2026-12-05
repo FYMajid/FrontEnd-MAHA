@@ -33,6 +33,7 @@ interface ProfileSidebarProps {
   userName: string;
   initials: string;
   onLogout?: () => void;
+  children?: React.ReactNode;
 }
 
 const User = ({ size }: { size: number }) => (
@@ -116,6 +117,7 @@ export default function ProfileSidebar({
   userName,
   initials,
   onLogout,
+  children,
 }: ProfileSidebarProps) {
   const pathname = usePathname();
   const [expandedSections, setExpandedSections] = useState<string[]>([
@@ -133,33 +135,8 @@ export default function ProfileSidebar({
   const isActive = (href: string) => pathname === href;
 
   return (
-    <aside className="w-full md:w-72 bg-bg-[#5A7ACD]/30 text-app-primary p-6 md:p-8 rounded-2xl md:sticky md:top-6 md:max-h-[calc(100vh-48px)] md:overflow-y-auto transition-colors duration-300">
-      {/* Profile Section Header */}
-      <div className="mb-8">
-        <div className="flex items-center gap-3 mb-6">
-          <div className="w-14 h-14 bg-[#5A7ACD] rounded-xl flex items-center justify-center text-white font-black text-lg shadow-lg shadow-[#5A7ACD]/30">
-            {initials}
-          </div>
-          <div className="flex-1">
-            <p className="text-sm font-black leading-tight text-app-primary">{userName}</p>
-            <p className="text-xs text-app-quaternary mt-1">Senior Associate</p>
-          </div>
-        </div>
-
-        {/* Quick Link to Profile */}
-        <Link
-          href="/me"
-          className={`w-full px-4 py-3 rounded-lg text-sm font-bold transition-all flex items-center gap-2 ${
-            isActive("/me")
-              ? "bg-[#5A7ACD] text-white"
-              : "bg-app-tertiary hover:bg-app-hover text-app-primary hover:text-app-primary"
-          }`}
-        >
-          <User size={16} />
-          Lihat Profil
-        </Link>
-      </div>
-
+    <div className="flex flex-col md:flex-row gap-8 items-start">
+      <aside className="w-full md:w-72 shrink-0 bg-bg-[#5A7ACD]/30 text-app-primary rounded-2xl md:top-6 md:max-h-[calc(100dvh-6rem-1px)] md:overflow-y-auto transition-colors duration-300">
       {/* Menu Sections */}
       <div className="space-y-2">
         {menuSections.map((section, index) => (
@@ -179,7 +156,7 @@ export default function ProfileSidebar({
 
             {/* Menu Items */}
             {expandedSections.includes(section.title) && (
-              <div className="space-y-1 mb-6 animate-in fade-in slide-in-from-top-2 duration-300">
+              <div className="space-y-1 animate-in fade-in slide-in-from-top-2 duration-300">
                 {section.items.map((item) => (
                   <Link
                     key={item.href}
@@ -196,22 +173,24 @@ export default function ProfileSidebar({
                     <span className="flex-1">{item.label}</span>
                   </Link>
                 ))}
-              </div>
+              </div>  
             )}
           </div>
         ))}
       </div>
 
       {/* Logout Button */}
-      <div className="mt-8 pt-6 border-t border-app-primary opacity-10">
+      <div className="pt-6 border-t border-app-primary">
         <button
           onClick={onLogout}
-          className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-lg text-sm font-bold bg-red-600/20 hover:bg-red-600/30 text-red-400 hover:text-red-300 transition-all"
+          className="w-full flex items-left justify-start gap-2 px-4 py-3 text-sm font-bold"
         >
           <LogOut size={18} />
           Logout
         </button>
       </div>
     </aside>
+      <div className="flex-1 min-w-0 w-full">{children}</div>
+    </div>
   );
 }

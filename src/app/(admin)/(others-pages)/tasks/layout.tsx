@@ -13,7 +13,7 @@ export default function TasksLayout({ children }: { children: React.ReactNode })
   const isLawOffice = pathname.includes('/law-office');
 
   return (
-    <div className="min-h-screen dark:bg-[#2B2A2A] text-[#2B2A2A] dark:text-[#F5F2F2] transition-colors duration-500">
+    <div className="dark:bg-[#2B2A2A] text-[#2B2A2A] dark:text-[#F5F2F2] transition-colors duration-500">
       <div className="max-w-7xl mx-auto">
         {/* Header Section */}
         <div className="flex justify-between items-center mb-8">

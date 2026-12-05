@@ -79,7 +79,7 @@ export default function MatterTaskPage() {
   };
 
   return (
-    <main className="min-h-screen bg-[#F5F2F2] text-[#2B2A2A] transition-colors duration-300 dark:bg-[#2B2A2A] dark:text-[#F5F2F2]">
+    <div className="bg-[#F5F2F2] text-[#2B2A2A] transition-colors duration-300 dark:bg-[#2B2A2A] dark:text-[#F5F2F2]">
       <section className="mx-auto max-w-[1600px] bg-white dark:bg-[#2B2A2A] p-6 rounded-lg">
         <header className="flex flex-col gap-5 border-b border-[#2B2A2A]/10 pb-5 dark:border-[#F5F2F2]/10 sm:flex-row sm:items-end sm:justify-between">
           <div>
@@ -194,6 +194,6 @@ export default function MatterTaskPage() {
           </div>
         </div>
       </section>
-    </main>
+    </div>
   );
 }

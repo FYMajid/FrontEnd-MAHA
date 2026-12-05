@@ -197,7 +197,7 @@ export default function MatterDetail() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-[#F5F2F2] dark:bg-[#2B2A2A] p-6 text-[#2B2A2A] dark:text-[#F5F2F2]">
+      <div className="bg-[#F5F2F2] dark:bg-[#2B2A2A] p-6 text-[#2B2A2A] dark:text-[#F5F2F2]">
         <div className="max-w-7xl mx-auto text-sm text-slate-400">Loading...</div>
       </div>
     );
@@ -205,7 +205,7 @@ export default function MatterDetail() {
 
   if (error || !matter) {
     return (
-      <div className="min-h-screen bg-[#F5F2F2] dark:bg-[#2B2A2A] p-6 text-[#2B2A2A] dark:text-[#F5F2F2]">
+      <div className="bg-[#F5F2F2] dark:bg-[#2B2A2A] p-6 text-[#2B2A2A] dark:text-[#F5F2F2]">
         <div className="max-w-7xl mx-auto text-sm text-red-500">
           {error ?? "Matter not found"}
         </div>
@@ -214,7 +214,7 @@ export default function MatterDetail() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F5F2F2] dark:bg-[#2B2A2A] text-[#2B2A2A] dark:text-[#F5F2F2] p-6 transition-colors duration-300">
+    <div className="bg-[#F5F2F2] dark:bg-[#2B2A2A] text-[#2B2A2A] dark:text-[#F5F2F2] p-6 transition-colors duration-300">
       <div className="max-w-7xl mx-auto space-y-6">
         <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
           <div className="flex items-center gap-4">

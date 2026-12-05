@@ -126,7 +126,7 @@ export default function ResponsiveMattersManager() {
   }, [activeFilter, matters, search]);
 
   return (
-    <div className="min-h-screen bg-[#F5F2F2] dark:bg-[#2B2A2A] text-[#2B2A2A] dark:text-[#F5F2F2] p-4 md:p-6 transition-colors duration-300 overflow-x-hidden">
+    <div className="bg-[#F5F2F2] dark:bg-[#2B2A2A] text-[#2B2A2A] dark:text-[#F5F2F2] p-4 md:p-6 transition-colors duration-300 overflow-x-clip">
       <div className="max-w-7xl mx-auto">
         {/* Header Section */}
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6 mb-8">

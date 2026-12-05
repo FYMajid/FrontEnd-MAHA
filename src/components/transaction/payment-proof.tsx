@@ -151,10 +151,9 @@ export default function PaymentProofPage() {
     setSignedBy('');
     setSignedAs('');
   };
-
   
   return (
-    <div className="min-h-screen bg-[#F5F2F2] dark:bg-[#2B2A2A] text-[#2B2A2A] dark:text-[#F5F2F2] transition-colors duration-500 font-sans">
+    <div className="bg-[#F5F2F2] dark:bg-[#2B2A2A] text-[#2B2A2A] dark:text-[#F5F2F2] transition-colors duration-500 font-sans">
       <div className="max-w-7xl mx-auto">
         
         {/* --- CONTROL BAR --- */}
