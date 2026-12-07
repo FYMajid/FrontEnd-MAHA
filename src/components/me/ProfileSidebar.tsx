@@ -77,7 +77,7 @@ const menuSections: MenuSection[] = [
       {
         icon: <CheckCircle size={20} />,
         label: "Pengesahan",
-        href: "/me/verification",
+        href: "/me/validation/signatures",
       },
       {
         icon: <Layers size={20} />,
