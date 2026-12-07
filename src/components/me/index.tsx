@@ -328,7 +328,6 @@ export default function MePageContent() {
         md:overflow-y-auto
         ${COLORS.bg}
         ${COLORS.text}
-        transition-colors duration-300
       `}
     >
       <div className="min-h-full p-6 md:p-10">
