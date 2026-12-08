@@ -21,6 +21,7 @@ interface MenuItem {
   icon: React.ReactNode;
   label: string;
   href: string;
+  matchPrefix?: string;
 }
 
 interface MenuSection {
@@ -78,11 +79,13 @@ const menuSections: MenuSection[] = [
         icon: <CheckCircle size={20} />,
         label: "Pengesahan",
         href: "/me/validation/signatures",
+        matchPrefix: "/me/validation",
       },
       {
         icon: <Layers size={20} />,
         label: "Struktural & Manajemen",
-        href: "/me/structure",
+        href: "/me/structural-management/user",
+        matchPrefix: "/me/structural-management",
       },
       {
         icon: <BarChart3 size={20} />,
@@ -122,6 +125,7 @@ export default function ProfileSidebar({
   const pathname = usePathname();
   const [expandedSections, setExpandedSections] = useState<string[]>([
     "Profil",
+    "Kantor",
   ]);
 
   const toggleSection = (sectionTitle: string) => {
@@ -132,64 +136,72 @@ export default function ProfileSidebar({
     );
   };
 
-  const isActive = (href: string) => pathname === href;
+  const isActive = (item: MenuItem) => {
+    if (item.matchPrefix) {
+      return (
+        pathname === item.matchPrefix ||
+        pathname.startsWith(`${item.matchPrefix}/`)
+      );
+    }
+    return pathname === item.href;
+  };
 
   return (
     <div className="flex flex-col md:flex-row gap-8 items-start">
-      <aside className="w-full md:w-72 shrink-0 bg-bg-[#5A7ACD]/30 text-app-primary rounded-2xl md:top-6 md:max-h-[calc(100dvh-6rem-1px)] md:overflow-y-auto transition-colors duration-300">
-      {/* Menu Sections */}
-      <div className="space-y-2">
-        {menuSections.map((section, index) => (
-          <div key={`${section.title}-${index}`}>
-            {/* Section Title */}
-            <button
-              onClick={() => toggleSection(section.title)}
-              className="w-full flex items-center justify-between px-3 py-3 text-xs font-black uppercase tracking-widest text-app-quaternary hover:text-app-secondary transition-colors mb-2 group"
-            >
-              <span>{section.title}</span>
-              {expandedSections.includes(section.title) ? (
-                <ChevronUp size={16} className="opacity-60" />
-              ) : (
-                <ChevronDown size={16} className="opacity-60" />
+      <aside className="w-full md:w-72 shrink-0 text-app-primary rounded-2xl md:top-6 md:max-h-[calc(100dvh-6rem-1px)] md:overflow-y-auto transition-colors duration-300">
+        {/* Menu Sections */}
+        <div className="space-y-2">
+          {menuSections.map((section, index) => (
+            <div key={`${section.title}-${index}`}>
+              {/* Section Title */}
+              <button
+                onClick={() => toggleSection(section.title)}
+                className="w-full flex items-center justify-between px-3 py-3 text-xs font-black uppercase tracking-widest text-app-quaternary hover:text-app-secondary transition-colors mb-2 group"
+              >
+                <span>{section.title}</span>
+                {expandedSections.includes(section.title) ? (
+                  <ChevronUp size={16} className="opacity-60" />
+                ) : (
+                  <ChevronDown size={16} className="opacity-60" />
+                )}
+              </button>
+
+              {/* Menu Items */}
+              {expandedSections.includes(section.title) && (
+                <div className="space-y-1 animate-in fade-in slide-in-from-top-2 duration-300">
+                  {section.items.map((item) => (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      className={`flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-semibold transition-all duration-200 group ${
+                        isActive(item)
+                          ? "bg-[#5A7ACD] text-white shadow-lg shadow-[#5A7ACD]/30"
+                          : "text-app-secondary hover:text-app-primary hover:bg-app-tertiary dark:hover:bg-white/10"
+                      }`}
+                    >
+                      <span className="flex-shrink-0 flex items-center justify-center w-5 h-5 rounded opacity-70 group-hover:opacity-100">
+                        {item.icon}
+                      </span>
+                      <span className="flex-1">{item.label}</span>
+                    </Link>
+                  ))}
+                </div>
               )}
-            </button>
+            </div>
+          ))}
+        </div>
 
-            {/* Menu Items */}
-            {expandedSections.includes(section.title) && (
-              <div className="space-y-1 animate-in fade-in slide-in-from-top-2 duration-300">
-                {section.items.map((item) => (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    className={`flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-semibold transition-all duration-200 group ${
-                      isActive(item.href)
-                        ? "bg-[#5A7ACD] text-white shadow-lg shadow-[#5A7ACD]/30"
-                        : "text-app-secondary hover:text-app-primary hover:bg-app-tertiary dark:hover:bg-white/10"
-                    }`}
-                  >
-                    <span className="flex-shrink-0 flex items-center justify-center w-5 h-5 rounded opacity-70 group-hover:opacity-100">
-                      {item.icon}
-                    </span>
-                    <span className="flex-1">{item.label}</span>
-                  </Link>
-                ))}
-              </div>  
-            )}
-          </div>
-        ))}
-      </div>
-
-      {/* Logout Button */}
-      <div className="pt-6 border-t border-app-primary">
-        <button
-          onClick={onLogout}
-          className="w-full flex items-left justify-start gap-2 px-4 py-3 text-sm font-bold"
-        >
-          <LogOut size={18} />
-          Logout
-        </button>
-      </div>
-    </aside>
+        {/* Logout Button */}
+        <div className="pt-6 border-t border-app-primary">
+          <button
+            onClick={onLogout}
+            className="w-full flex items-left justify-start gap-2 px-4 py-3 text-sm font-bold"
+          >
+            <LogOut size={18} />
+            Logout
+          </button>
+        </div>
+      </aside>
       <div className="flex-1 min-w-0 w-full">{children}</div>
     </div>
   );
